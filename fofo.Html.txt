@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Batimento do Amor</title>
+
+<style>
+body{
+    margin:0;
+    background:beige;
+    overflow:hidden;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    font-family:Vogue;
+}
+
+canvas{
+    position:absolute;
+    z-index:0;
+}
+
+.texto{
+    position:absolute;
+    top:20%;
+    color:red;
+    font-size:32px;
+    text-align:center;
+    z-index:1; /* ISSO resolve */
+}
+</style>
+</head>
+<body>
+
+<div class="texto" id="texto"></div>
+<canvas id="ecg"></canvas>
+
+<script>
+const canvas = document.getElementById("ecg");
+const ctx = canvas.getContext("2d");
+const texto = document.getElementById("texto");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let frame = 0;
+
+function batimento(t){
+    return (
+        30*Math.exp(-Math.pow((t-0.2)/0.03,2)) -
+        120*Math.exp(-Math.pow((t-0.3)/0.01,2)) +
+        60*Math.exp(-Math.pow((t-0.35)/0.02,2))
+    );
+}
+
+function animar(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.beginPath();
+    ctx.strokeStyle = "red";
+    ctx.lineWidth = 2;
+
+    for(let i=0; i<canvas.width; i++){
+        let t = ((frame + i) % 100)/100;
+
+        let y;
+
+        if(frame < 300){
+            y = batimento(t);
+            texto.innerHTML = "eu com você ❤";
+        }
+        else if(frame < 500){
+            y = 0;
+            texto.innerHTML = "Eu sem você ";
+        }
+        else{
+            y = 0;
+            texto.innerHTML = "viu vida como eu não vivo sem você?";
+        }
+
+        let linhaY = canvas.height/2 + y;
+        if(i === 0){
+            ctx.moveTo(i, linhaY);
+        } else {
+            ctx.lineTo(i, linhaY);
+        }
+    }
+
+    ctx.stroke();
+
+    frame++;
+    requestAnimationFrame(animar);
+}
+
+animar();
+</script>
+
+</body>
+</html>
